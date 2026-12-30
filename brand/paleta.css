@@ -1,0 +1,8 @@
+:root {
+  --pg-tinta: #121413;
+  --pg-matcha: #7DA84C;
+  --pg-piedra: #F4F5F0;
+  --pg-papel: #FAFAFA;
+  --pg-sans: Inter, system-ui, sans-serif;
+  --pg-mono: "JetBrains Mono", Consolas, monospace;
+}
