@@ -7,9 +7,22 @@
 
 PandaGang is an open-source project for self-hosting Lightpanda browser sessions behind a lightweight Rust gateway. It exposes a CDP WebSocket for Playwright, manages session capacity and timeouts, and supports outbound HTTP proxy profiles such as DataImpulse.
 
-The gateway runs one Lightpanda process per admitted CDP session or HTTP fetch, with shared concurrency, queueing and outbound proxy profiles. The [production image and n8n guide](docs/deployment.md) show how to deploy both binaries in one container and call `POST /v1/fetch`. The [Browserless benchmark](docs/benchmark-results.md) reports CPU, RAM, disk and Playwright latency at one and five concurrent sessions. See the [architecture](docs/design.md) and [implementation plan](docs/implementation-plan.md) for release milestones.
+The gateway runs one Lightpanda process per admitted CDP session or HTTP fetch, with shared concurrency, queueing and outbound proxy profiles. The [production image and n8n guide](docs/deployment.md) show how to deploy both binaries in one container and call `POST /v1/fetch`. See the [architecture](docs/design.md) and the [v0.2 implementation plan](docs/implementation-plan-v0.2.md) for release milestones.
 
 See the [v0.1.0 release notes](CHANGELOG.md) and the [GHCR release process](docs/releasing.md).
+
+## Playwright benchmark
+
+Published PandaGang v0.1.0 vs. Browserless v2.66.0, using Playwright 1.66.1 over CDP. 1,200 of 1,200 measured sessions passed across a static HTML workload and a JavaScript and form workload. The fixture ran on a local Docker network.
+
+| Concurrent sessions | System | Passed | Sessions/s | Total p95 (ms) | CPU/success (ms) | Peak RAM (MiB) | Image (MiB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | PandaGang | 300/300 | 2.86 | 486.4 | 55.85 | 13.3 | 154.7 |
+| 1 | Browserless | 300/300 | 2.02 | 665.8 | 1184.56 | 568.8 | 2452.1 |
+| 5 | PandaGang | 300/300 | 12.99 | 530.1 | 51.13 | 42.0 | 154.7 |
+| 5 | Browserless | 300/300 | 3.12 | 2156.7 | 1213.42 | 1209.7 | 2452.1 |
+
+Total p95 includes opening and closing the session. Peak RAM is sampled. [Full report, disk I/O, and reproduction commands](docs/benchmark-v0.1.0-ghcr.md) · [Raw data](benchmarks/results/pandagang-0.1.0-ghcr.json.gz) · [Website](https://barrionuevo-agustin.github.io/pandagang/#benchmark)
 
 ## Build and verify
 

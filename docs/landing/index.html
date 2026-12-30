@@ -29,6 +29,7 @@
       <nav class="primary-nav" aria-label="Main navigation">
         <a href="#architecture">Architecture</a>
         <a href="#quickstart">Quickstart</a>
+        <a href="#benchmark">Benchmark</a>
         <a class="github" href="https://github.com/barrionuevo-agustin/pandagang">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -148,6 +149,31 @@
             <span class="copy-beam" aria-hidden="true"><span></span></span>
           </figure>
         </div>
+      </div>
+    </section>
+    <section id="benchmark" class="benchmark-results" aria-labelledby="benchmark-title">
+      <div class="shell">
+        <h2 id="benchmark-title">PandaGang vs. Browserless</h2>
+        <p>Published PandaGang v0.1.0 vs. Browserless v2.66.0 with Playwright 1.66.1 over CDP. 1,200 of 1,200 sessions passed on HTML and JavaScript fixtures in a local Docker network.</p>
+        <div class="benchmark-scroll" role="region" aria-labelledby="benchmark-title" tabindex="0">
+          <table>
+            <caption class="visually-hidden">Playwright over CDP results at one and five concurrent sessions</caption>
+            <thead>
+              <tr><th scope="col">Concurrent sessions</th><th scope="col">System</th><th scope="col">Passed</th><th scope="col">Sessions/s</th><th scope="col">Total p95 (ms)</th><th scope="col">CPU/success (ms)</th><th scope="col">Peak RAM (MiB)</th><th scope="col">Image (MiB)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><th scope="row">PandaGang</th><td>300/300</td><td>2.86</td><td>486.4</td><td>55.85</td><td>13.3</td><td>154.7</td></tr>
+              <tr><td>1</td><th scope="row">Browserless</th><td>300/300</td><td>2.02</td><td>665.8</td><td>1184.56</td><td>568.8</td><td>2452.1</td></tr>
+              <tr><td>5</td><th scope="row">PandaGang</th><td>300/300</td><td>12.99</td><td>530.1</td><td>51.13</td><td>42.0</td><td>154.7</td></tr>
+              <tr><td>5</td><th scope="row">Browserless</th><td>300/300</td><td>3.12</td><td>2156.7</td><td>1213.42</td><td>1209.7</td><td>2452.1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Total p95 includes opening and closing the session. Peak RAM is the sampled maximum.</p>
+        <p class="benchmark-links">
+          <a href="https://github.com/barrionuevo-agustin/pandagang/blob/master/docs/benchmark-v0.1.0-ghcr.md">Full report and commands</a>
+          <a href="https://github.com/barrionuevo-agustin/pandagang/blob/master/docs/implementation-plan-v0.2.md">v0.2 implementation plan</a>
+        </p>
       </div>
     </section>
   </main>

@@ -244,7 +244,7 @@ h1 em { display: block; color: var(--pg-matcha); font-style: normal; }
 .architecture-summary p { max-width: 35ch; color: #41483c; }
 .architecture-summary .text-action { margin-top: 15px; }
 .eyebrow-dark { color: var(--dark-accent); }
-.architecture h2, .quickstart h2 {
+.architecture h2, .quickstart h2, .benchmark-results h2 {
   margin-top: 16px;
   font-size: clamp(2.2rem, 4.1vw, 4.25rem);
   font-weight: 650;
@@ -252,6 +252,26 @@ h1 em { display: block; color: var(--pg-matcha); font-style: normal; }
   letter-spacing: -.061em;
 }
 .section-title > span { display: block; }
+.benchmark-results {
+  padding-block: clamp(46px, 5vw, 78px);
+  color: var(--pg-tinta);
+  color-scheme: light;
+  background: var(--pg-papel);
+}
+.benchmark-results h2 { margin-top: 0; }
+.benchmark-results p { max-width: 75ch; margin-top: 16px; }
+.benchmark-scroll { overflow-x: auto; margin-block: 24px; }
+.benchmark-scroll:focus-visible { outline: 2px solid var(--dark-accent); outline-offset: 3px; }
+.benchmark-results table { width: 100%; min-width: 700px; border-collapse: collapse; }
+.benchmark-results th, .benchmark-results td {
+  padding: 10px 12px;
+  text-align: start;
+  border-bottom: 1px solid var(--paper-rule);
+}
+.benchmark-results thead { background: var(--pg-piedra); }
+.benchmark-results td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.benchmark-results a { text-underline-offset: 3px; }
+.benchmark-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .architecture-body { display: grid; gap: clamp(22px, 3vw, 38px); }
 .system-map {
   position: relative;
@@ -632,7 +652,7 @@ h1 em { display: block; color: var(--pg-matcha); font-style: normal; }
 
   .architecture { padding-block: 46px; }
   .architecture-intro { gap: 12px; padding-bottom: 22px; }
-  .architecture h2, .quickstart h2 { margin-top: 11px; font-size: clamp(2rem, 8.5vw, 2.2rem); line-height: 1.08; text-wrap: balance; }
+  .architecture h2, .quickstart h2, .benchmark-results h2 { margin-top: 11px; font-size: clamp(2rem, 8.5vw, 2.2rem); line-height: 1.08; text-wrap: balance; }
   .architecture-summary .text-action { margin-top: 4px; }
   .architecture-body { gap: 24px; }
   .system-map { background: radial-gradient(ellipse at 53% 55%, #2d4028, var(--pg-tinta) 80%); border-color: #43513e; }
@@ -686,7 +706,7 @@ h1 em { display: block; color: var(--pg-matcha); font-style: normal; }
   .primary-nav {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
     gap: 8px;
     border-top: 1px solid var(--rule);
   }

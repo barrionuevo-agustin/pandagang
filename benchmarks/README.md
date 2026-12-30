@@ -2,7 +2,7 @@
 
 Necesitás Node.js 24 y un Docker Engine local con contenedores Linux. El controlador lee las estadísticas mediante un socket Unix o el named pipe de Docker Desktop. Playwright y el sitio de prueba corren en contenedores separados del servicio medido, en una red Docker interna.
 
-La [corrida comparativa en Docker Desktop](../docs/benchmark-results.md) incluye el informe y el archivo de datos crudos.
+La [línea base con la imagen publicada de PandaGang v0.1.0](../docs/benchmark-v0.1.0-ghcr.md) incluye los comandos fijados por digest y los datos crudos. También está disponible la [corrida original con la imagen compilada localmente](../docs/benchmark-results.md).
 
 Desde la raíz del repositorio, construí la imagen de producción y la imagen del cliente de pruebas. Descargá la versión de Browserless usada en la comparación.
 
