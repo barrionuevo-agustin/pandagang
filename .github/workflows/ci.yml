@@ -41,3 +41,5 @@ jobs:
             --entrypoint node pandagang-cdp-smoke --test production.test.mjs
           docker stop --time 10 "$container"
           test "$(docker inspect --format '{{.State.ExitCode}}' "$container")" -eq 0
+      - name: Check Playwright compatibility on the production image
+        run: sh tests/cdp/run-compatibility.sh pandagang:ci pandagang-cdp-smoke

@@ -18,6 +18,7 @@ const KILL_GRACE: Duration = Duration::from_millis(500);
 
 pub(crate) enum Job<'a> {
     Cdp,
+    FetchCdp,
     Fetch(&'a str),
 }
 
@@ -44,7 +45,7 @@ impl Lightpanda {
         let socket = directory.path().join("cdp.sock");
         let mut command = Command::new(&config.lightpanda_path);
         match job {
-            Job::Cdp => {
+            Job::Cdp | Job::FetchCdp => {
                 let path = socket.as_os_str().as_encoded_bytes();
                 if !socket.is_absolute() || path.len() > 107 || path.contains(&b':') {
                     return Err(io::Error::other(
@@ -61,6 +62,9 @@ impl Lightpanda {
                     ])
                     .arg(&socket)
                     .stdout(Stdio::null());
+                if matches!(job, Job::FetchCdp) {
+                    command.args(["--http-max-response-size", FETCH_RESOURCE_LIMIT]);
+                }
             }
             Job::Fetch(url) => {
                 command

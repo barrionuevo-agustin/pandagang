@@ -7,3 +7,6 @@
 !tests/cdp/
 !tests/cdp/*.mjs
 !tests/cdp/package*.json
+!tests/cdp/requirements.txt
+!tests/cdp/production-python.py
+!tests/cdp/compatibility.toml

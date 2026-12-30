@@ -11,6 +11,8 @@ La v0.2 amplía la compatibilidad comprobada con Playwright sobre CDP y permite 
 
 **Aceptación.** Pasan todos los casos requeridos en la imagen de producción. La matriz registra el resultado de los casos avanzados y permite reproducir cada prueba. Con cinco procesos ocupados por una combinación de CDP y fetch, una sexta solicitud espera en la cola compartida hasta que se recolecta un proceso.
 
+**Resultado del hito.** Pasaron los flujos requeridos y los clientes Node.js y Python contra el Dockerfile de producción y la imagen v0.1.0 de GHCR. La [matriz de compatibilidad](playwright-compatibility.md) registra las limitaciones de iframes y descargas remotas, junto con los comandos para verificar la misma combinación de versiones. El piloto con scripts de usuarios queda pendiente de disponer de esos scripts.
+
 ## 2. Agregar espera por selector a `POST /v1/fetch`
 
 - Aceptar `wait_for` como objeto opcional con `selector` CSS y `timeout_ms` entero positivo. Proponer un valor predeterminado de 5.000 ms. La búsqueda empieza a partir de la navegación del documento principal y se satisface cuando el selector tiene una coincidencia en ese DOM, incluso si está oculta. Probar contenido que aparece después de una petición asíncrona.
@@ -18,6 +20,8 @@ La v0.2 amplía la compatibilidad comprobada con Playwright sobre CDP y permite 
 - Probar en Lightpanda fijado la navegación, el estado del documento final y la lectura del DOM mediante CDP privado. Para solicitudes con opciones nuevas, reutilizar la conexión al socket Unix y el supervisor para conducir un único proceso Lightpanda. Correlacionar comandos y eventos y limitar los mensajes y resultados. Confirmar el soporte de `LP.getPageStatus` o registrar el estado de la navegación principal mediante CDP en el prototipo. Las solicitudes con el cuerpo anterior conservan el camino de `lightpanda fetch`. [Dominio LP de CDP](https://lightpanda.io/docs/reference/cdp-lp-domain)
 
 **Aceptación.** La imagen responde de forma determinista para selector presente, demorado, ausente e inválido. Una desconexión HTTP, un fallo del motor o un apagado cancela el trabajo y recolecta el proceso. Se conserva el comportamiento de las solicitudes existentes.
+
+**Resultado del hito.** La [prueba de producción](../tests/cdp/production.test.mjs) verificó el selector presente y oculto tras una redirección, una inserción tras una petición HTTP asíncrona, el `504 selector_timeout` por ausencia y el `422 invalid_selector` antes de navegar. También verificó el límite de la captura de HTML. La [guía de n8n](deployment.md#esperar-contenido-dinámico-por-selector-en-la-v02) documenta el cuerpo JSON y la diferencia entre el plazo de selector y el de sesión.
 
 ## 3. Agregar extracción estructurada y documentar n8n
 
@@ -43,6 +47,8 @@ La v0.2 amplía la compatibilidad comprobada con Playwright sobre CDP y permite 
 - Actualizar la guía de despliegue con el nodo HTTP Request, el acceso a `$json.data` y ejemplos para tratar `null`, `selector_timeout` y el `429` con `Retry-After`.
 
 **Aceptación.** Pruebas contra la imagen verifican resultados escalares y múltiples, atributos, campos ausentes, HTML y estado de origen tras redirección. Un fixture confirma que la extracción incluye cambios de JavaScript ocurridos durante la espera. La combinación de fetch y CDP sigue respetando un proceso por solicitud admitida y un máximo total de cinco procesos vivos.
+
+**Resultado del hito.** La [suite de producción](../tests/cdp/production.test.mjs) verificó texto, atributos literales, arreglos ordenados, valores ausentes y la captura conjunta de datos y HTML después de `wait_for`. También comprobó los límites y la conservación del estado HTTP de origen tras redirección. El escenario mixto de producción ocupó cinco cupos con CDP, fetch y extracción, y verificó que la sexta solicitud esperara. La [guía de n8n](deployment.md#extraer-datos-por-selector-en-n8n-con-la-v02) incluye el cuerpo de ejemplo y las expresiones para consumir datos y manejar errores.
 
 ## 4. Medir, publicar y decidir el alcance de la migración
 

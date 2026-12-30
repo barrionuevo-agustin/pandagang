@@ -4,27 +4,15 @@ import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { mkdtemp, readdir, readFile, readlink, rm, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
-import { createConnection } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import test from 'node:test';
-import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright-core';
-import { host, startFixture } from './fixture.mjs';
+import { host, startEgress, startFixture, until } from './fixture.mjs';
 
 const authorization = 'Bearer gateway-integration-test';
 const lightpanda = process.env.LIGHTPANDA_PATH || '/usr/local/bin/lightpanda';
-
-async function until(check, description, ms = 4_000) {
-  const end = Date.now() + ms;
-  do {
-    const result = await check();
-    if (result) return result;
-    await delay(10);
-  } while (Date.now() < end);
-  assert.fail(`Timed out waiting for ${description}`);
-}
 
 async function startGateway(t, config = {}, directory) {
   if (!directory) directory = await mkdtemp(join(tmpdir(), 'pg-test-'));
@@ -114,7 +102,7 @@ async function startGateway(t, config = {}, directory) {
     fetchPage(url, proxy, options = {}) {
       return fetch(`http://${addr}/v1/fetch`, {
         method: 'POST',
-        body: JSON.stringify({ url, proxy }),
+        body: JSON.stringify({ url, proxy, wait_for: options.waitFor, extract: options.extract }),
         signal: options.signal,
         headers: { authorization, 'content-type': 'application/json', ...options.headers },
       });
@@ -141,49 +129,6 @@ async function stalledEngine() {
   const lightpanda_path = join(directory, 'stall');
   await writeFile(lightpanda_path, '#!/bin/sh\nexec /bin/sleep 30\n', { mode: 0o700 });
   return { directory, lightpanda_path };
-}
-
-async function startEgress(t, directory, port, fixture, validCredentials = true) {
-  const { hostname, port: upstreamPort, username, password } = new URL(fixture.proxyUrl);
-  const originPorts = [fixture.httpUrl, fixture.httpsUrl].map((url) => new URL(url).port);
-  const config = join(directory, `squid-${port}.conf`);
-  await writeFile(config, `
-visible_hostname pandagang-fixture
-http_port ${host}:${port}
-pid_filename none
-cache_log ${directory}/squid-${port}.log
-access_log none
-coredump_dir ${directory}
-shutdown_lifetime 0 seconds
-pinger_enable off
-acl fixture_ports port ${originPorts.join(' ')}
-http_access deny !fixture_ports
-http_access allow localhost
-http_access deny all
-cache deny all
-cache_peer ${hostname} parent ${upstreamPort} 0 no-query default proxy-only login=${username}:${validCredentials ? password : 'incorrect'}
-never_direct allow all
-`, { mode: 0o600 });
-  const child = spawn('squid', ['-N', '-f', config], { stdio: ['ignore', 'ignore', 'pipe'] });
-  let errors = '';
-  child.stderr.on('data', (chunk) => { errors = (errors + chunk).slice(-4096); });
-  const closed = once(child, 'close');
-  closed.catch((error) => { errors += error.message; });
-  const stop = async () => {
-    child.kill('SIGTERM');
-    const force = setTimeout(() => child.kill('SIGKILL'), 2_000);
-    try { await closed; } finally { clearTimeout(force); }
-  };
-  t.after(stop);
-  await until(() => {
-    if (!child.pid || child.exitCode !== null) assert.fail(errors);
-    return new Promise((resolve) => {
-      const socket = createConnection({ host, port });
-      socket.once('error', () => resolve(false));
-      socket.once('connect', () => { socket.destroy(); resolve(true); });
-    });
-  }, 'Squid accepting connections');
-  return { server: `http://${host}:${port}`, stop };
 }
 
 test('per-session HTTP and HTTPS egress through a locally authenticated upstream', { timeout: 25_000 }, async (t) => {
@@ -232,6 +177,17 @@ test('per-session HTTP and HTTPS egress through a locally authenticated upstream
   assert.equal(httpsFetch.status, 200);
   assert.match((await httpsFetch.json()).html, /bamboo, fern/);
   assert.ok(fixture.connectCount > initialTunnels, 'HTTP endpoint must use HTTPS CONNECT');
+
+  const beforeSelectorFetch = fixture.connectCount;
+  const selectorFetch = await gateway.fetchPage(fixture.httpsUrl, 'residential', {
+    waitFor: { selector: '#catalog[data-ready="true"]' },
+    extract: { catalog: { selector: '#catalog' } },
+  });
+  assert.equal(selectorFetch.status, 200);
+  const selectorResult = await selectorFetch.json();
+  assert.match(selectorResult.html, /bamboo, fern/);
+  assert.deepEqual(selectorResult.data, { catalog: 'bamboo, fern' });
+  assert.ok(fixture.connectCount > beforeSelectorFetch, 'selector fetch must use HTTPS CONNECT');
 
   const originCount = fixture.originRequests.length;
   const invalid = await gateway.connect('/cdp?proxy=denied');
@@ -342,6 +298,30 @@ test('fetch timeout or client disconnect reclaims the worker', { timeout: 15_000
     await until(() => gateway.events.length === 2 && gateway.pids.size === 0, 'cancelled fetch reaped');
     assert.deepEqual(await childPids(gateway), new Set());
   });
+});
+
+test('selector wait observes the session deadline and reaps a cancelled worker', { timeout: 12_000 }, async (t) => {
+  const gateway = await startGateway(t, { session_timeout_ms: 1_500 });
+  const fixture = await startFixture(t, gateway.directory);
+  const waitFor = { selector: '#never', timeout_ms: 5_000 };
+  const timedOut = await gateway.fetchPage(`${fixture.httpUrl}/selector-present`, undefined, { waitFor });
+  assert.equal(timedOut.status, 504);
+  assert.deepEqual(await timedOut.json(), { error: 'fetch_timeout' });
+  assert.ok(fixture.originRequests.some(({ path }) => path === '/selector-present'));
+  await until(() => gateway.events.length === 2 && gateway.pids.size === 0, 'timed-out selector worker to be reaped');
+
+  const request = new AbortController();
+  t.after(() => request.abort());
+  const cancelled = gateway.fetchPage(`${fixture.httpUrl}/selector-delayed`, undefined, { waitFor, signal: request.signal });
+  cancelled.catch(() => {});
+  await until(
+    () => fixture.originRequests.some(({ path }) => path === '/selector-data'),
+    'selector fixture to request its dynamic data',
+  );
+  request.abort();
+  await assert.rejects(cancelled, { name: 'AbortError' });
+  await until(() => gateway.events.length === 4 && gateway.pids.size === 0, 'cancelled selector worker to be reaped');
+  assert.match(gateway.logs, /fetch client disconnected/);
 });
 
 test('five Lightpanda processes, FIFO queue and no early release during cleanup', { timeout: 20_000 }, async (t) => {

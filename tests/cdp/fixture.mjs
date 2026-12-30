@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { createServer, request } from 'node:http';
 import { createServer as createHttpsServer } from 'node:https';
 import { createConnection } from 'node:net';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 
 export const host = '127.0.0.1';
 const proxyCredentials = 'fixture-user:fixture-password';
@@ -62,6 +63,73 @@ function serveCatalog(incoming, response) {
       response.writeHead(200, { 'content-type': 'application/json' })
         .end(JSON.stringify({ items: ['bamboo', 'fern'] }));
       break;
+    case '/selector-redirect':
+      response.writeHead(302, { location: '/selector-present' }).end();
+      break;
+    case '/selector-present':
+      response.writeHead(404, { 'content-type': 'text/html' })
+        .end('<!doctype html><title>Selector fixture</title><p id="present" hidden>Available</p>');
+      break;
+    case '/selector-delayed':
+      response.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html>
+        <title>Delayed selector fixture</title>
+        <script>
+          fetch('/selector-data').then(response => response.text()).then(text => {
+            const node = document.createElement('output');
+            node.id = 'delayed';
+            node.textContent = text;
+            document.body.append(node);
+          });
+        </script>`);
+      break;
+    case '/selector-data': {
+      const timer = setTimeout(() => {
+        response.writeHead(200, { 'content-type': 'text/plain' }).end('Loaded asynchronously');
+      }, 300);
+      response.once('close', () => clearTimeout(timer));
+      break;
+    }
+    case '/extract-redirect':
+      response.writeHead(302, { location: '/extract-catalog' }).end();
+      break;
+    case '/extract-catalog':
+      response.writeHead(404, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html>
+        <title>Extraction fixture</title>
+        <h1> Catálogo <span>verde</span> </h1>
+        <a class="product" href="/productos/uno" data-stock=""> Uno </a>
+        <a class="product"> Dos </a>
+        <div id="blank">   </div>
+        <script>
+          document.querySelectorAll = () => [];
+          Element.prototype.getAttribute = () => "page override";
+        </script>`);
+      break;
+    case '/extract-many':
+      response.writeHead(200, { 'content-type': 'text/html' })
+        .end(`<!doctype html>${'<p>item</p>'.repeat(501)}`);
+      break;
+    case '/extract-large':
+      response.writeHead(200, { 'content-type': 'text/html' })
+        .end(`<!doctype html><p>${'x'.repeat(1_100_000)}</p>`);
+      break;
+    case '/advanced':
+      response.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html>
+        <iframe title="Catalog frame" src="/frame"></iframe>
+        <a href="/popup" target="_blank">Open popup</a>
+        <a href="/download">Download catalog</a>`);
+      break;
+    case '/frame':
+      response.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><h1>Frame catalog</h1>');
+      break;
+    case '/popup':
+      response.writeHead(200, { 'content-type': 'text/html' }).end('<!doctype html><h1>Popup catalog</h1>');
+      break;
+    case '/download':
+      response.writeHead(200, {
+        'content-type': 'text/plain',
+        'content-disposition': 'attachment; filename="catalog.txt"',
+      }).end('bamboo, fern\n');
+      break;
     default:
       response.writeHead(404).end();
   }
@@ -81,7 +149,7 @@ export function connectStreams(client, upstream) {
   client.pipe(upstream).pipe(client);
 }
 
-export async function startFixture(t, directory) {
+export function createFixtureCertificate(directory) {
   const cert = join(directory, 'ca.pem');
   const key = join(directory, 'key.pem');
   execFileSync('openssl', [
@@ -89,7 +157,10 @@ export async function startFixture(t, directory) {
     '-subj', `/CN=${host}`, '-addext', `subjectAltName=IP:${host}`,
     '-keyout', key, '-out', cert,
   ], { stdio: 'pipe' });
+  return { cert, key };
+}
 
+export async function startFixture(t, directory, { cert, key } = createFixtureCertificate(directory)) {
   const originRequests = [];
   const held = new Set();
   const track = (scheme) => (incoming, response) => {
@@ -178,4 +249,57 @@ export async function startFixture(t, directory) {
     get connectCount() { return connectCount; },
     get proxyDenials() { return proxyDenials; },
   };
+}
+
+export async function until(check, description, ms = 4_000) {
+  const end = Date.now() + ms;
+  do {
+    const result = await check();
+    if (result) return result;
+    await delay(10);
+  } while (Date.now() < end);
+  assert.fail(`Timed out waiting for ${description}`);
+}
+
+export async function startEgress(t, directory, port, fixture, validCredentials = true) {
+  const { hostname, port: upstreamPort, username, password } = new URL(fixture.proxyUrl);
+  const originPorts = [fixture.httpUrl, fixture.httpsUrl].map((url) => new URL(url).port);
+  const config = join(directory, `squid-${port}.conf`);
+  await writeFile(config, `
+visible_hostname pandagang-fixture
+http_port ${host}:${port}
+pid_filename none
+cache_log ${directory}/squid-${port}.log
+access_log none
+coredump_dir ${directory}
+shutdown_lifetime 0 seconds
+pinger_enable off
+acl fixture_ports port ${originPorts.join(' ')}
+http_access deny !fixture_ports
+http_access allow localhost
+http_access deny all
+cache deny all
+cache_peer ${hostname} parent ${upstreamPort} 0 no-query default proxy-only login=${username}:${validCredentials ? password : 'incorrect'}
+never_direct allow all
+`, { mode: 0o600 });
+  const child = spawn('squid', ['-N', '-f', config], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let errors = '';
+  child.stderr.on('data', (chunk) => { errors = (errors + chunk).slice(-4096); });
+  const closed = once(child, 'close');
+  closed.catch((error) => { errors += error.message; });
+  const stop = async () => {
+    child.kill('SIGTERM');
+    const force = setTimeout(() => child.kill('SIGKILL'), 2_000);
+    try { await closed; } finally { clearTimeout(force); }
+  };
+  t.after(stop);
+  await until(() => {
+    if (!child.pid || child.exitCode !== null) assert.fail(errors);
+    return new Promise((resolve) => {
+      const socket = createConnection({ host, port });
+      socket.once('error', () => resolve(false));
+      socket.once('connect', () => { socket.destroy(); resolve(true); });
+    });
+  }, 'Squid accepting connections');
+  return { server: `http://${host}:${port}`, stop };
 }

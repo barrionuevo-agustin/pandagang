@@ -254,6 +254,9 @@ async fn fetch_page(
     if !fetch::valid_url(&request.url) {
         return fetch::error(StatusCode::BAD_REQUEST, "invalid_url");
     }
+    if let Err(failure) = request.validate_options() {
+        return failure.into_response();
+    }
     let Some(proxy) = gateway.profile(request.proxy.as_deref()) else {
         return fetch::error(StatusCode::BAD_REQUEST, "unknown_proxy_profile");
     };
@@ -277,6 +280,8 @@ async fn fetch_page(
         permit,
         fetch::Fetch {
             url: request.url,
+            wait_for: request.wait_for,
+            extract: request.extract,
             result,
         },
         gateway.metrics.clone(),

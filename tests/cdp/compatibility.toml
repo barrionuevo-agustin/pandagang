@@ -1,0 +1,12 @@
+listen = "127.0.0.1:8080"
+lightpanda_path = "/bin/lightpanda"
+lightpanda_ca_cert = "/compatibility/ca.pem"
+metrics_listen = "127.0.0.1:9090"
+max_sessions = 5
+
+[proxies.direct]
+kind = "direct"
+
+[proxies.residential]
+kind = "http"
+server = "http://127.0.0.1:3128"

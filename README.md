@@ -88,4 +88,6 @@ docker build --tag pandagang-cdp-smoke -f tests/cdp/Dockerfile .
 docker run --rm --init --network none pandagang-cdp-smoke
 ```
 
+CI also runs the Playwright compatibility suite against the production image with the Node.js and Python clients. See the [compatibility matrix and Docker commands](docs/playwright-compatibility.md) for verified flows and current iframe and download limitations.
+
 PandaGang is licensed under the [MIT License](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md) for the components in the production image.

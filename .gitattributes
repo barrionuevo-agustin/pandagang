@@ -1,1 +1,2 @@
 *.pdf binary
+tests/cdp/run-compatibility.sh text eol=lf

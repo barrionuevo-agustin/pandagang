@@ -22,7 +22,7 @@ pub(crate) const MAX_WRITE_BUFFER: usize = BUFFER_SIZE + MESSAGE_LIMIT + 1024;
 const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
 const CLOSE_TIMEOUT: Duration = Duration::from_millis(200);
 
-type EngineSocket = WebSocketStream<UnixStream>;
+pub(crate) type EngineSocket = WebSocketStream<UnixStream>;
 
 pub(crate) enum StartError {
     Failed,
@@ -75,7 +75,7 @@ pub(crate) async fn supervise(
             tracing::warn!(pid = process.pid, ?result, "lightpanda exited during startup");
             Err(StartError::Failed)
         }
-        result = timeout_at(deadline, connect_engine(&process.socket)) => match result {
+        result = timeout_at(deadline, connect_engine(&process.socket, MESSAGE_LIMIT)) => match result {
             Ok(Ok(socket)) => Ok(socket),
             Ok(Err(error)) => {
                 tracing::warn!(pid = process.pid, %error, "lightpanda handshake failed");
@@ -141,8 +141,9 @@ pub(crate) async fn supervise(
     process.stop().await;
 }
 
-async fn connect_engine(
+pub(crate) async fn connect_engine(
     path: &Path,
+    message_limit: usize,
 ) -> Result<EngineSocket, Box<dyn std::error::Error + Send + Sync>> {
     let stream = loop {
         match UnixStream::connect(path).await {
@@ -162,8 +163,8 @@ async fn connect_engine(
         .read_buffer_size(BUFFER_SIZE)
         .write_buffer_size(BUFFER_SIZE)
         .max_write_buffer_size(MAX_WRITE_BUFFER)
-        .max_message_size(Some(MESSAGE_LIMIT))
-        .max_frame_size(Some(MESSAGE_LIMIT));
+        .max_message_size(Some(message_limit))
+        .max_frame_size(Some(message_limit));
     let (socket, _) = client_async_with_config("ws://127.0.0.1/", stream, Some(settings)).await?;
     Ok(socket)
 }
