@@ -9,7 +9,7 @@ PandaGang is an open-source project for self-hosting Lightpanda browser sessions
 
 The gateway runs one Lightpanda process per admitted CDP session or HTTP fetch, with shared concurrency, queueing and outbound proxy profiles. The [production image and n8n guide](docs/deployment.md) show how to deploy both binaries in one container and call `POST /v1/fetch`. See the [architecture](docs/design.md) and the [v0.2 implementation plan](docs/implementation-plan-v0.2.md) for release milestones.
 
-See the [v0.1.0 release notes](CHANGELOG.md) and the [GHCR release process](docs/releasing.md).
+See the [v0.2.0 release notes](CHANGELOG.md#v020) and the [GHCR release process](docs/releasing.md).
 
 ## Playwright benchmark
 

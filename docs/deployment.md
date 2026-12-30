@@ -4,15 +4,15 @@ La imagen de producción incluye el binario de PandaGang, Lightpanda `1.0.11` y 
 
 ## Levantar la imagen
 
-Para desplegar la v0.1.0 desde GHCR una vez publicada, descargá `ghcr.io/barrionuevo-agustin/pandagang:0.1.0` y usá esa referencia en `docker run`. El [proceso de release](releasing.md) describe la publicación y su verificación.
-
-Desde la raíz del repositorio, cargá `PANDAGANG_TOKEN` en el entorno desde un secreto y ejecutá estos comandos.
+Cargá `PANDAGANG_TOKEN` en el entorno desde un secreto y descargá la imagen de la v0.2.0 desde GHCR.
 
 ```sh
-docker build --tag pandagang:local .
+docker pull ghcr.io/barrionuevo-agustin/pandagang:0.2.0
 docker run --rm --name pandagang --env PANDAGANG_TOKEN \
-  --publish 127.0.0.1:8080:8080 pandagang:local
+  --publish 127.0.0.1:8080:8080 ghcr.io/barrionuevo-agustin/pandagang:0.2.0
 ```
+
+Para compilar desde el repositorio, usá `docker build --tag pandagang:local .` y pasá `pandagang:local` a `docker run`. [Proceso de publicación y verificación](releasing.md)
 
 La configuración incluida escucha en el puerto `8080`, con cinco procesos simultáneos y hasta ocho solicitudes en cola. `GET /healthz` comprueba que el servicio está vivo y `GET /readyz` comprueba que está listo. Para ajustar límites, nombres admitidos o perfiles, copiá el [archivo de configuración](../deploy/pandagang.toml), editalo y montalo en `/etc/pandagang/pandagang.toml` como archivo de solo lectura. Los cambios se aplican al reiniciar.
 
