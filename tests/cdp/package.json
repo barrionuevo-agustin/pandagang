@@ -1,0 +1,11 @@
+{
+  "name": "pandagang-cdp-smoke",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test smoke.test.mjs gateway.test.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

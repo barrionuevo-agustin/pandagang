@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+      - run: cargo +stable fmt --check
+      - run: cargo +stable clippy --locked --all-targets -- -D warnings
+      - run: cargo +stable test --locked
+
+  cdp-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - run: docker build --tag pandagang-cdp-smoke -f tests/cdp/Dockerfile .
+      - run: docker run --rm --init --network none pandagang-cdp-smoke
+      - name: Verify the production image
+        run: |
+          docker build --tag pandagang:ci .
+          export PANDAGANG_TOKEN=pandagang-ci-fixture
+          container=$(docker run --detach --network none --env PANDAGANG_TOKEN pandagang:ci)
+          trap 'docker rm --force "$container" >/dev/null' EXIT
+          test "$(docker exec "$container" id -u)" -ne 0
+          docker exec "$container" test -s /usr/share/licenses/pandagang/THIRD_PARTY_NOTICES.md
+          docker run --rm --init --network "container:$container" --env PANDAGANG_TOKEN \
+            --entrypoint node pandagang-cdp-smoke --test production.test.mjs
+          docker stop --time 10 "$container"
+          test "$(docker inspect --format '{{.State.ExitCode}}' "$container")" -eq 0

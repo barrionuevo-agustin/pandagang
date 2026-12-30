@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PandaGang es un gateway de código abierto escrito en Rust para sesiones autohospedadas de Lightpanda.">
+  <title>PandaGang — Un navegador por sesión</title>
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="alternate" hreflang="es" href="es.html">
+  <link rel="alternate" hreflang="x-default" href="index.html">
+  <link rel="icon" type="image/svg+xml" href="../brand/icons/favicon.svg">
+  <link rel="stylesheet" href="../brand/paleta.css">
+  <link rel="stylesheet" href="landing.css">
+  <script defer src="sessions.js"></script>
+  <script defer src="art-direction.js"></script>
+  <script defer src="navigation.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Ir al contenido</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="identity" href="./es.html" aria-label="Inicio de PandaGang">
+        <img class="identity-logo" src="../brand/svg/pandagang-firma-60-30-10.svg" alt="" width="184" height="48">
+      </a>
+      <nav class="language-nav" aria-label="Idioma">
+        <a href="index.html" hreflang="en" lang="en" aria-label="English">EN</a>
+        <a href="es.html" hreflang="es" lang="es" aria-label="Español" aria-current="page">ES</a>
+      </nav>
+      <nav class="primary-nav" aria-label="Navegación principal">
+        <a href="#architecture">Arquitectura</a>
+        <a href="#quickstart">Inicio rápido</a>
+        <a class="github" href="https://github.com/barrionuevo-agustin/pandagang">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero-field" aria-labelledby="headline">
+      <div class="hero-art" aria-hidden="true">
+        <canvas class="hero-pattern"></canvas>
+      </div>
+      <div class="hero shell">
+        <div class="hero-copy">
+          <p class="eyebrow"><span aria-hidden="true"></span> Un gateway para Lightpanda</p>
+          <h1 id="headline"><span>Un navegador</span> <em>por sesión.</em></h1>
+          <p class="hero-lede">Conectá Playwright mediante CDP. PandaGang inicia un proceso de Lightpanda para cada sesión admitida y lo detiene cuando la sesión termina.</p>
+          <div class="hero-actions">
+            <a class="action" href="#quickstart">Empezar <span aria-hidden="true">↗</span></a>
+            <a class="text-action" href="#architecture">Cómo funciona <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <figure class="scene" aria-labelledby="scene-title" aria-describedby="stage-description">
+          <div class="scene-header">
+            <h2 id="scene-title">Ciclo de la sesión</h2>
+            <span id="process-status" class="process-status" hidden>
+              <span id="process-status-current" class="process-status-value"></span>
+              <span id="process-status-previous" class="process-status-value process-status-previous" aria-hidden="true"></span>
+            </span>
+          </div>
+          <canvas id="session-scene" width="800" height="520" aria-hidden="true" hidden></canvas>
+          <div id="scene-fallback">
+            <img class="scene-poster" src="sessions-poster.webp" alt="Playwright se conecta a PandaGang, que abre un navegador Lightpanda independiente para cada sesión." width="640" height="416">
+          </div>
+          <figcaption class="scene-caption">
+            <div class="scene-progress" aria-hidden="true"><span id="scene-progress"></span></div>
+            <div class="scene-controls" id="scene-controls" hidden>
+              <div class="step-controls" role="group" aria-label="Mostrar una etapa de la sesión">
+                <button type="button" class="step" data-step="0" aria-pressed="false">Conectar</button>
+                <button type="button" class="step" data-step="1" aria-pressed="true">Iniciar</button>
+                <button type="button" class="step" data-step="2" aria-pressed="false">Liberar</button>
+              </div>
+              <button type="button" id="playback" class="playback" hidden></button>
+            </div>
+            <p id="stage-description">El gateway inicia un proceso de Lightpanda por cada conexión admitida.</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="architecture" id="architecture" aria-labelledby="architecture-title" data-field>
+      <div class="shell">
+        <div class="architecture-intro" data-reveal>
+          <div>
+            <p class="eyebrow eyebrow-dark">Arquitectura</p>
+            <h2 id="architecture-title" class="section-title"><span>Vos controlás el navegador.</span> <span>Gestionamos su ciclo de vida.</span></h2>
+          </div>
+          <div class="architecture-summary">
+            <p>PandaGang gestiona la capacidad, el inicio y la limpieza de los procesos desde un único punto de conexión CDP.</p>
+            <a class="text-action" href="../design.md">Leé sobre la arquitectura <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="architecture-body">
+          <figure class="system-map" data-reveal>
+            <figcaption class="panel-label">Recorrido de una sesión CDP</figcaption>
+            <ol class="signal-route">
+              <li>
+                <span class="route-icon route-client" aria-hidden="true"></span>
+                <div><span class="node-type">Cliente</span><strong>Playwright</strong></div>
+                <span class="signal-beam" aria-hidden="true"></span>
+              </li>
+              <li class="gateway-node">
+                <span class="route-icon"><img src="../brand/svg/pandagang-simbolo-reducido.svg" width="31" height="31" alt=""></span>
+                <div><span class="node-type">Gateway</span><strong>PandaGang</strong></div>
+                <span class="signal-beam" aria-hidden="true"></span>
+              </li>
+              <li>
+                <span class="route-icon route-browser" aria-hidden="true"></span>
+                <div><span class="node-type">Proceso del navegador</span><strong>Lightpanda</strong></div>
+              </li>
+            </ol>
+          </figure>
+          <dl class="architecture-details" data-reveal>
+            <div>
+              <dt>Conectar</dt>
+              <dd>Conectá Playwright al WebSocket CDP del gateway.</dd>
+            </div>
+            <div>
+              <dt>Iniciar</dt>
+              <dd>El límite de concurrencia determina qué sesiones se admiten. Cada una inicia su propio proceso de Lightpanda.</dd>
+            </div>
+            <div>
+              <dt>Liberar</dt>
+              <dd>La sesión ocupa un cupo hasta que se detiene el proceso.</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+    <section id="quickstart" class="quickstart-field" aria-labelledby="quickstart-title" data-field>
+      <div class="quickstart shell">
+        <div data-reveal>
+          <p class="eyebrow">Inicio rápido</p>
+          <h2 id="quickstart-title" class="section-title"><span>Ejecutalo en tu equipo.</span></h2>
+          <p>Compilá con Rust 1.85+ en Linux o WSL2 y verificá el binario de Lightpanda. Después, configurá el gateway o desplegá ambos binarios en un mismo contenedor.</p>
+          <div class="quickstart-links">
+            <a class="text-action" href="../../README.md">Configuración local <span aria-hidden="true">↗</span></a>
+            <a class="text-action" href="../deployment.md">Guía de despliegue <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="quickstart-plate" data-reveal>
+          <canvas class="matcha-pattern" aria-hidden="true"></canvas>
+          <figure class="command">
+            <figcaption class="command-header">
+              <span class="panel-label">Compilá y verificá</span>
+              <button type="button" class="copy-command" aria-label="Copiar comandos de compilación" hidden>Copiar</button>
+              <span class="visually-hidden" id="copy-result" role="status"></span>
+            </figcaption>
+            <pre><code><span class="command-line"><span class="prompt" aria-hidden="true">$</span><span>cargo build --locked</span></span>
+<span class="command-line"><span class="prompt" aria-hidden="true">$</span><span>cargo run --locked -- check-lightpanda /path/to/lightpanda</span></span></code></pre>
+            <span class="copy-beam" aria-hidden="true"><span></span></span>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer shell">
+    <a class="identity foot-brand" href="./es.html" aria-label="Inicio de PandaGang">
+      <img class="identity-logo" src="../brand/svg/pandagang-firma-60-30-10.svg" alt="" width="153" height="40">
+    </a>
+    <nav aria-label="Navegación del pie de página">
+      <a href="../../LICENSE">Licencia MIT</a>
+      <a href="https://github.com/barrionuevo-agustin/pandagang">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </footer>
+</body>
+</html>

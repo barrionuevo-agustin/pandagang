@@ -1,0 +1,7 @@
+*
+!tests/
+!tests/cdp/
+!tests/cdp/package*.json
+!benchmarks/
+!benchmarks/fixture.mjs
+!benchmarks/workload.mjs

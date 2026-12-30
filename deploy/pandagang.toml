@@ -1,0 +1,15 @@
+listen = "0.0.0.0:8080"
+allowed_hosts = ["localhost:8080", "127.0.0.1:8080", "pandagang:8080"]
+lightpanda_path = "/bin/lightpanda"
+
+max_sessions = 5
+max_queued = 8
+queue_timeout_ms = 3000
+startup_timeout_ms = 5000
+session_timeout_ms = 60000
+shutdown_grace_ms = 5000
+
+default_proxy = "direct"
+
+[proxies.direct]
+kind = "direct"

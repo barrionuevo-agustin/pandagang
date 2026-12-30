@@ -1,0 +1,11 @@
+*
+!Cargo.toml
+!Cargo.lock
+!src/
+!src/**
+!deploy/
+!deploy/pandagang.toml
+!deploy/licenses/
+!deploy/licenses/**
+!LICENSE
+!THIRD_PARTY_NOTICES.md

@@ -1,0 +1,69 @@
+name: Publish production image to GHCR
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    if: ${{ !github.event.release.prerelease }}
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+
+      - name: Resolve release version and image name
+        id: image
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'The release tag must be vMAJOR.MINOR.PATCH.' >&2
+            exit 1
+          fi
+          version=${RELEASE_TAG#v}
+          cargo_version=$(cargo metadata --locked --no-deps --format-version 1 \
+            | jq --exit-status --raw-output '.packages[] | select(.name == "pandagang") | .version')
+          if [[ "$version" != "$cargo_version" ]]; then
+            echo 'The release tag does not match Cargo.toml.' >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "ref=ghcr.io/${GITHUB_REPOSITORY,,}:$version" >> "$GITHUB_OUTPUT"
+
+      - name: Build the release image
+        env:
+          IMAGE_REF: ${{ steps.image.outputs.ref }}
+          VERSION: ${{ steps.image.outputs.version }}
+        run: |
+          docker build --platform linux/amd64 --tag "$IMAGE_REF" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=$VERSION" .
+          test "$(docker run --rm --network none "$IMAGE_REF" --version)" = "pandagang $VERSION"
+          docker run --rm --network none "$IMAGE_REF" check-lightpanda /bin/lightpanda
+
+      - name: Push to GHCR
+        env:
+          IMAGE_REF: ${{ steps.image.outputs.ref }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          docker push "$IMAGE_REF"
+          printf 'Image published as `%s`\n' "$IMAGE_REF" >> "$GITHUB_STEP_SUMMARY"
