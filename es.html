@@ -29,6 +29,7 @@
       <nav class="primary-nav" aria-label="Navegación principal">
         <a href="#architecture">Arquitectura</a>
         <a href="#quickstart">Inicio rápido</a>
+        <a href="#benchmark">Benchmark</a>
         <a class="github" href="https://github.com/barrionuevo-agustin/pandagang">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -148,6 +149,31 @@
             <span class="copy-beam" aria-hidden="true"><span></span></span>
           </figure>
         </div>
+      </div>
+    </section>
+    <section id="benchmark" class="benchmark-results" aria-labelledby="benchmark-title">
+      <div class="shell">
+        <h2 id="benchmark-title">PandaGang frente a Browserless</h2>
+        <p>Imagen publicada de PandaGang v0.1.0 frente a Browserless v2.66.0 con Playwright 1.66.1 por CDP. 1.200 de 1.200 sesiones correctas sobre páginas de prueba HTML y JavaScript en una red Docker local.</p>
+        <div class="benchmark-scroll" role="region" aria-labelledby="benchmark-title" tabindex="0">
+          <table>
+            <caption class="visually-hidden">Resultados de Playwright por CDP con una y cinco sesiones</caption>
+            <thead>
+              <tr><th scope="col">Sesiones simultáneas</th><th scope="col">Sistema</th><th scope="col">Éxitos</th><th scope="col">Sesiones/s</th><th scope="col">p95 total (ms)</th><th scope="col">CPU por éxito (ms)</th><th scope="col">Pico de RAM (MiB)</th><th scope="col">Imagen (MiB)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><th scope="row">PandaGang</th><td>300/300</td><td>2,86</td><td>486,4</td><td>55,85</td><td>13,3</td><td>154,7</td></tr>
+              <tr><td>1</td><th scope="row">Browserless</th><td>300/300</td><td>2,02</td><td>665,8</td><td>1184,56</td><td>568,8</td><td>2452,1</td></tr>
+              <tr><td>5</td><th scope="row">PandaGang</th><td>300/300</td><td>12,99</td><td>530,1</td><td>51,13</td><td>42,0</td><td>154,7</td></tr>
+              <tr><td>5</td><th scope="row">Browserless</th><td>300/300</td><td>3,12</td><td>2156,7</td><td>1213,42</td><td>1209,7</td><td>2452,1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>El p95 total incluye abrir y cerrar la sesión. El pico de RAM es el máximo muestreado.</p>
+        <p class="benchmark-links">
+          <a href="https://github.com/barrionuevo-agustin/pandagang/blob/master/docs/benchmark-v0.1.0-ghcr.md">Informe completo y comandos</a>
+          <a href="https://github.com/barrionuevo-agustin/pandagang/blob/master/docs/implementation-plan-v0.2.md">Plan de la v0.2</a>
+        </p>
       </div>
     </section>
   </main>
