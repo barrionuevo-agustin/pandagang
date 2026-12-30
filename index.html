@@ -154,24 +154,56 @@
     <section id="benchmark" class="benchmark-results" aria-labelledby="benchmark-title">
       <div class="shell">
         <h2 id="benchmark-title">PandaGang vs. Browserless</h2>
-        <p>Published PandaGang v0.1.0 vs. Browserless v2.66.0 with Playwright 1.66.1 over CDP. 1,200 of 1,200 sessions passed on HTML and JavaScript fixtures in a local Docker network.</p>
-        <div class="benchmark-scroll" role="region" aria-labelledby="benchmark-title" tabindex="0">
+        <p>PandaGang v0.2 candidate and Browserless v2.66.0. 2,400 of 2,400 operations passed at one and five concurrent sessions, across three separately measured workloads.</p>
+        <h3 id="benchmark-playwright">Playwright over CDP</h3>
+        <div class="benchmark-scroll" role="region" aria-labelledby="benchmark-playwright" tabindex="0">
           <table>
-            <caption class="visually-hidden">Playwright over CDP results at one and five concurrent sessions</caption>
+            <caption class="visually-hidden">Playwright over CDP</caption>
             <thead>
               <tr><th scope="col">Concurrent sessions</th><th scope="col">System</th><th scope="col">Passed</th><th scope="col">Sessions/s</th><th scope="col">Total p95 (ms)</th><th scope="col">CPU/success (ms)</th><th scope="col">Peak RAM (MiB)</th><th scope="col">Image (MiB)</th></tr>
             </thead>
             <tbody>
-              <tr><td>1</td><th scope="row">PandaGang</th><td>300/300</td><td>2.86</td><td>486.4</td><td>55.85</td><td>13.3</td><td>154.7</td></tr>
-              <tr><td>1</td><th scope="row">Browserless</th><td>300/300</td><td>2.02</td><td>665.8</td><td>1184.56</td><td>568.8</td><td>2452.1</td></tr>
-              <tr><td>5</td><th scope="row">PandaGang</th><td>300/300</td><td>12.99</td><td>530.1</td><td>51.13</td><td>42.0</td><td>154.7</td></tr>
-              <tr><td>5</td><th scope="row">Browserless</th><td>300/300</td><td>3.12</td><td>2156.7</td><td>1213.42</td><td>1209.7</td><td>2452.1</td></tr>
+              <tr><td>1</td><th scope="row">PandaGang</th><td>300/300</td><td>2.90</td><td>479.8</td><td>51.63</td><td>13.5</td><td>155.1</td></tr>
+              <tr><td>1</td><th scope="row">Browserless</th><td>300/300</td><td>2.34</td><td>514.1</td><td>1038.95</td><td>502.3</td><td>2452.1</td></tr>
+              <tr><td>5</td><th scope="row">PandaGang</th><td>300/300</td><td>13.21</td><td>532.2</td><td>50.02</td><td>41.7</td><td>155.1</td></tr>
+              <tr><td>5</td><th scope="row">Browserless</th><td>300/300</td><td>3.12</td><td>2178.5</td><td>1211.01</td><td>1192.9</td><td>2452.1</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Total p95 includes opening and closing the session. Peak RAM is the sampled maximum.</p>
+        <h3 id="benchmark-fetch">HTTP · static HTML</h3>
+        <div class="benchmark-scroll" role="region" aria-labelledby="benchmark-fetch" tabindex="0">
+          <table>
+            <caption class="visually-hidden">HTTP · static HTML</caption>
+            <thead>
+              <tr><th scope="col">Concurrent sessions</th><th scope="col">System</th><th scope="col">Passed</th><th scope="col">Requests/s</th><th scope="col">Total p95 (ms)</th><th scope="col">CPU/success (ms)</th><th scope="col">Peak RAM (MiB)</th><th scope="col">Image (MiB)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><th scope="row">PandaGang</th><td>150/150</td><td>54.80</td><td>22.3</td><td>15.38</td><td>12.0</td><td>155.1</td></tr>
+              <tr><td>1</td><th scope="row">Browserless</th><td>150/150</td><td>1.90</td><td>696.4</td><td>1353.86</td><td>510.9</td><td>2452.1</td></tr>
+              <tr><td>5</td><th scope="row">PandaGang</th><td>150/150</td><td>187.28</td><td>35.9</td><td>14.39</td><td>32.8</td><td>155.1</td></tr>
+              <tr><td>5</td><th scope="row">Browserless</th><td>150/150</td><td>2.69</td><td>2261.7</td><td>1425.27</td><td>1373.4</td><td>2452.1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 id="benchmark-fetch-extract">HTTP · wait and extract</h3>
+        <div class="benchmark-scroll" role="region" aria-labelledby="benchmark-fetch-extract" tabindex="0">
+          <table>
+            <caption class="visually-hidden">HTTP · wait and extract</caption>
+            <thead>
+              <tr><th scope="col">Concurrent sessions</th><th scope="col">System</th><th scope="col">Passed</th><th scope="col">Requests/s</th><th scope="col">Total p95 (ms)</th><th scope="col">CPU/success (ms)</th><th scope="col">Peak RAM (MiB)</th><th scope="col">Image (MiB)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><th scope="row">PandaGang</th><td>150/150</td><td>5.48</td><td>191.6</td><td>30.52</td><td>8.8</td><td>155.1</td></tr>
+              <tr><td>1</td><th scope="row">Browserless</th><td>150/150</td><td>1.54</td><td>750.6</td><td>1382.58</td><td>529.4</td><td>2452.1</td></tr>
+              <tr><td>5</td><th scope="row">PandaGang</th><td>150/150</td><td>25.72</td><td>208.6</td><td>27.68</td><td>30.1</td><td>155.1</td></tr>
+              <tr><td>5</td><th scope="row">Browserless</th><td>150/150</td><td>2.58</td><td>2328.9</td><td>1503.87</td><td>1441.2</td><td>2452.1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The HTTP comparison uses /v1/fetch and /chromium/function with equivalent results on the fixtures. HTTP p95 includes reading and validating the body. Peak RAM is the sampled maximum.</p>
         <p class="benchmark-links">
-          <a href="https://github.com/barrionuevo-agustin/pandagang/blob/master/docs/benchmark-v0.1.0-ghcr.md">Full report and commands</a>
+          <a href="https://github.com/barrionuevo-agustin/pandagang/blob/master/docs/benchmark-v0.2.md">Full report and commands</a>
+          <a href="https://github.com/barrionuevo-agustin/pandagang/blob/master/docs/benchmark-v0.1.0-ghcr.md">v0.1.0 baseline</a>
           <a href="https://github.com/barrionuevo-agustin/pandagang/blob/master/docs/implementation-plan-v0.2.md">v0.2 implementation plan</a>
         </p>
       </div>
