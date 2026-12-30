@@ -57,11 +57,17 @@ for (const concurrency of [1, 5]) {
   }
 }
 
-const metrics = [
+const cdpMetrics = [
   ['Concurrencia', 'Sistema', 'Éxitos', 'Sesiones/s', 'CDP p50 (ms)', 'CDP p95 (ms)', 'Resultado p95 (ms)', 'Total p50 (ms)', 'Total p95 (ms)', 'Total p99 (ms)'],
   ...summaries.map((row) => [row.concurrency, row.name, `${row.successful}/${row.successful + row.failed.length}`,
     format(row.successful / row.seconds, 2), format(percentile(row.connectMs, 0.5)), format(percentile(row.connectMs, 0.95)),
     format(percentile(row.validatedMs, 0.95)), format(percentile(row.completeMs, 0.5)),
+    format(percentile(row.completeMs, 0.95)), format(percentile(row.completeMs, 0.99))]),
+];
+const httpMetrics = [
+  ['Concurrencia', 'Sistema', 'Éxitos', 'Solicitudes/s', 'HTTP p50 (ms)', 'HTTP p95 (ms)', 'HTTP p99 (ms)'],
+  ...summaries.map((row) => [row.concurrency, row.name, `${row.successful}/${row.successful + row.failed.length}`,
+    format(row.successful / row.seconds, 2), format(percentile(row.completeMs, 0.5)),
     format(percentile(row.completeMs, 0.95)), format(percentile(row.completeMs, 0.99))]),
 ];
 const resource = [
@@ -87,6 +93,7 @@ function table([header, ...rows]) {
   for (const row of [header, header.map(() => '---'), ...rows]) console.log(`| ${row.join(' | ')} |`);
 }
 
+const metrics = (report.scenario ?? 'playwright') === 'playwright' ? cdpMetrics : httpMetrics;
 for (const [heading, rows] of [['Latencia y capacidad', metrics], ['CPU y RAM', resource], ['Disco', disk]]) {
   console.log(`## ${heading}\n`);
   table(rows);

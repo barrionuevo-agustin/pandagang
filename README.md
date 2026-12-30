@@ -13,16 +13,38 @@ See the [v0.1.0 release notes](CHANGELOG.md) and the [GHCR release process](docs
 
 ## Playwright benchmark
 
-Published PandaGang v0.1.0 vs. Browserless v2.66.0, using Playwright 1.66.1 over CDP. 1,200 of 1,200 measured sessions passed across a static HTML workload and a JavaScript and form workload. The fixture ran on a local Docker network.
+PandaGang v0.2 candidate vs. Browserless v2.66.0, using Playwright 1.66.1 over CDP. 1,200 of 1,200 sessions passed on static HTML and a JavaScript and form workload.
 
 | Concurrent sessions | System | Passed | Sessions/s | Total p95 (ms) | CPU/success (ms) | Peak RAM (MiB) | Image (MiB) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | PandaGang | 300/300 | 2.86 | 486.4 | 55.85 | 13.3 | 154.7 |
-| 1 | Browserless | 300/300 | 2.02 | 665.8 | 1184.56 | 568.8 | 2452.1 |
-| 5 | PandaGang | 300/300 | 12.99 | 530.1 | 51.13 | 42.0 | 154.7 |
-| 5 | Browserless | 300/300 | 3.12 | 2156.7 | 1213.42 | 1209.7 | 2452.1 |
+| 1 | PandaGang | 300/300 | 2.90 | 479.8 | 51.63 | 13.5 | 155.1 |
+| 1 | Browserless | 300/300 | 2.34 | 514.1 | 1038.95 | 502.3 | 2452.1 |
+| 5 | PandaGang | 300/300 | 13.21 | 532.2 | 50.02 | 41.7 | 155.1 |
+| 5 | Browserless | 300/300 | 3.12 | 2178.5 | 1211.01 | 1192.9 | 2452.1 |
 
-Total p95 includes opening and closing the session. Peak RAM is sampled. [Full report, disk I/O, and reproduction commands](docs/benchmark-v0.1.0-ghcr.md) · [Raw data](benchmarks/results/pandagang-0.1.0-ghcr.json.gz) · [Website](https://barrionuevo-agustin.github.io/pandagang/#benchmark)
+## HTTP fetch benchmark
+
+1,200 of 1,200 requests passed in two separate workloads. Both use a local fixture. The comparison pairs PandaGang’s `POST /v1/fetch` with Browserless’s `POST /chromium/function` and checks the same response fields.
+
+### Static HTML
+
+| Concurrent sessions | System | Passed | Requests/s | Total p95 (ms) | CPU/success (ms) | Peak RAM (MiB) | Image (MiB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | PandaGang | 150/150 | 54.80 | 22.3 | 15.38 | 12.0 | 155.1 |
+| 1 | Browserless | 150/150 | 1.90 | 696.4 | 1353.86 | 510.9 | 2452.1 |
+| 5 | PandaGang | 150/150 | 187.28 | 35.9 | 14.39 | 32.8 | 155.1 |
+| 5 | Browserless | 150/150 | 2.69 | 2261.7 | 1425.27 | 1373.4 | 2452.1 |
+
+### Wait for selector and extract fields
+
+| Concurrent sessions | System | Passed | Requests/s | Total p95 (ms) | CPU/success (ms) | Peak RAM (MiB) | Image (MiB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | PandaGang | 150/150 | 5.48 | 191.6 | 30.52 | 8.8 | 155.1 |
+| 1 | Browserless | 150/150 | 1.54 | 750.6 | 1382.58 | 529.4 | 2452.1 |
+| 5 | PandaGang | 150/150 | 25.72 | 208.6 | 27.68 | 30.1 | 155.1 |
+| 5 | Browserless | 150/150 | 2.58 | 2328.9 | 1503.87 | 1441.2 | 2452.1 |
+
+HTTP p95 includes receiving the body and validating the result. Peak RAM is sampled. [Full report, disk I/O, raw data, and reproduction commands](docs/benchmark-v0.2.md) · [v0.1.0 baseline](docs/benchmark-v0.1.0-ghcr.md) · [Website](https://barrionuevo-agustin.github.io/pandagang/#benchmark)
 
 ## Build and verify
 

@@ -58,3 +58,5 @@ La v0.2 amplía la compatibilidad comprobada con Playwright sobre CDP y permite 
 - Publicar metodología, comandos y datos crudos en GitHub. Actualizar el resumen del README y de la web en español e inglés con versiones, alcance, éxito y resultados de cada escenario equivalente.
 
 **Aceptación.** CI pasa sobre la imagen candidata y la matriz identifica qué flujos pueden migrar. Los resultados etiquetan la versión y se pueden recalcular desde los datos publicados. La decisión de migrar un flujo depende de que supere sus comprobaciones funcionales y sus objetivos de latencia y errores.
+
+**Resultado del hito de benchmark.** El [informe de la candidata v0.2](benchmark-v0.2.md) registra 2.400 operaciones correctas en tres cargas medidas por separado a una y cinco operaciones concurrentes. Incluye Playwright por CDP, HTML estático por HTTP y espera con extracción por HTTP. La comparación HTTP usa una función Puppeteer de Browserless que devuelve los mismos campos comprobados por el cliente. El informe enlaza los datos crudos, los comandos y el commit de la imagen candidata.

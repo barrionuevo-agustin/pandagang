@@ -11,11 +11,12 @@ import { promisify } from 'node:util';
 import { gzipSync } from 'node:zlib';
 
 const exec = promisify(execFile);
-const [roundsArg = '3', sessionsArg = '100', output = 'benchmarks/output/run.json.gz'] = process.argv.slice(2);
+const [roundsArg = '3', sessionsArg = '100', output = 'benchmarks/output/run.json.gz', scenario = 'playwright'] = process.argv.slice(2);
 const rounds = Number(roundsArg);
 const sessions = Number(sessionsArg);
 assert.ok(Number.isInteger(rounds) && rounds >= 1 && Number.isInteger(sessions) && sessions >= 5,
-  'Usage: node benchmarks/run.mjs [rounds >= 1] [sessions >= 5] [output.json.gz]');
+  'Usage: node benchmarks/run.mjs [rounds >= 1] [sessions >= 5] [output.json.gz] [playwright|fetch|fetch-extract]');
+assert.ok(['playwright', 'fetch', 'fetch-extract'].includes(scenario), 'Unknown benchmark scenario');
 
 const runnerImage = process.env.BENCH_RUNNER_IMAGE || 'pandagang-bench-runner:local';
 const targets = {
@@ -107,7 +108,7 @@ function containerReader(socketPath, cgroupVersion, name) {
 
 function startClient(image, name, target, concurrency) {
   const child = spawn('docker', ['run', '--rm', '-i', '--name', name, '--network', prefix,
-    '--env', `BENCH_TOKEN=${token}`, image, 'node', 'workload.mjs', target, String(concurrency), String(sessions), String(settings.warmup)],
+    '--env', `BENCH_TOKEN=${token}`, image, 'node', 'workload.mjs', target, String(concurrency), String(sessions), String(settings.warmup), scenario],
   { stdio: ['pipe', 'pipe', 'pipe'] });
   let errors = '';
   child.stderr.on('data', (data) => { errors = (errors + data).slice(-6000); });
@@ -205,7 +206,7 @@ const host = {
   cpu: cpus()[0]?.model, cgroup: String(info.CgroupVersion), storageDriver: info.Driver,
 };
 const images = { pandagang, browserless, runner };
-const report = { startedAt: new Date().toISOString(), settings, host, images, trials: [] };
+const report = { startedAt: new Date().toISOString(), scenario, settings, host, images, trials: [] };
 const fixture = `${prefix}-fixture`;
 await docker('network', 'create', '--internal', prefix);
 try {

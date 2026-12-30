@@ -27,11 +27,44 @@ const pages = {
     });
   `],
   '/items.json': ['application/json', JSON.stringify(items)],
+  '/extract': ['text/html', html('Plants', `
+    <h1>Plants</h1>
+    <div id="products"></div>
+    <script defer src="/extract.js"></script>
+  `)],
+  '/extract.js': ['application/javascript', `
+    fetch('/extract.json').then(response => response.json()).then(items => {
+      const products = document.querySelector('#products');
+      for (const [name, href, code] of items) {
+        const link = document.createElement('a');
+        link.className = 'product';
+        link.setAttribute('href', href);
+        if (code !== null) link.setAttribute('data-code', code);
+        link.textContent = name;
+        products.append(link);
+      }
+      products.dataset.ready = 'true';
+    });
+  `],
+  '/extract.json': ['application/json', JSON.stringify([
+    ['Fern', '/plants/fern', 'fern'],
+    ['Bamboo', '/plants/bamboo', null],
+  ])],
 };
 
 createServer((request, response) => {
+  if (request.url === '/extract-redirect') {
+    response.writeHead(302, { location: '/extract', 'cache-control': 'no-store' }).end();
+    return;
+  }
   const page = pages[request.url];
   if (!page) return response.writeHead(404).end();
   const [type, body] = page;
-  response.writeHead(200, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store' }).end(body);
+  const send = () => response.writeHead(200, { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store' }).end(body);
+  if (request.url === '/extract.json') {
+    const timer = setTimeout(send, 150);
+    response.once('close', () => clearTimeout(timer));
+  } else {
+    send();
+  }
 }).listen(8081, '0.0.0.0');

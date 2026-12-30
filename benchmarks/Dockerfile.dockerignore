@@ -5,3 +5,7 @@
 !benchmarks/
 !benchmarks/fixture.mjs
 !benchmarks/workload.mjs
+!benchmarks/fetch-workload.mjs
+!src/
+!src/fetch/
+!src/fetch/extract.js

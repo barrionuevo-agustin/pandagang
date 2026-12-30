@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { createInterface } from 'node:readline';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { chromium } from 'playwright-core';
+import { createFetchSession } from './fetch-workload.mjs';
 
-const [, , target, lanes, count, warmupCount] = process.argv;
+const [, , target, lanes, count, warmupCount, scenario = 'playwright'] = process.argv;
 const concurrency = Number(lanes);
 const token = process.env.BENCH_TOKEN;
 const site = 'http://fixture:8081';
@@ -34,7 +35,7 @@ function send(event, data = {}) {
   console.log(JSON.stringify({ event, ...data }));
 }
 
-async function session(index) {
+async function playwrightSession(index) {
   const workflow = index % 2 === 0 ? 'static' : 'dynamic';
   const started = performance.now();
   let browser;
@@ -68,6 +69,10 @@ async function session(index) {
     return { workflow, error: error.message.replaceAll(token, '[token]').slice(0, 1000), completeMs: performance.now() - started };
   }
 }
+
+const session = scenario === 'playwright'
+  ? playwrightSession
+  : await createFetchSession({ target, scenario, site, token });
 
 async function run(sessions) {
   const results = new Array(sessions);
